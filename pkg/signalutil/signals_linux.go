@@ -24,5 +24,9 @@ import (
 
 // canIgnoreSignal is from https://github.com/containerd/containerd/blob/v1.7.0-rc.2/cmd/ctr/commands/signals_linux.go#L25-L27
 func canIgnoreSignal(s os.Signal) bool {
-	return s == unix.SIGURG
+	// SIGURG is used internally by the Go runtime; SIGCHLD is delivered when
+	// the container's foreground process exits and must not be forwarded into
+	// the task (doing so races the wait loop and logs a spurious
+	// "forward signal child exited" error). Neither is meaningful to forward.
+	return s == unix.SIGURG || s == unix.SIGCHLD
 }
